@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gửi em</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Lora&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#2B0716}
+#w{position:relative;height:100vh;height:100dvh;overflow:hidden;color:#FFEDE2;font-family:Lora,serif;text-align:center;background:radial-gradient(circle at 50% 42%,#98294F,#561230 52%,#2B0716)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;transition:opacity 1.2s}
+#p1{position:absolute;left:0;right:0;bottom:36px;transition:opacity .5s;pointer-events:none}
+#w h1{font:600 34px 'Dancing Script',cursive;margin:0 0 14px}
+#w button{pointer-events:auto;font:17px Lora,serif;color:#5A1230;background:#FFE3B8;border:0;border-radius:14px;padding:13px 28px;box-shadow:0 5px 0 #C98F4E,0 12px 22px rgba(0,0,0,.35);cursor:pointer}
+#w button:active{transform:translateY(4px);box-shadow:0 1px 0 #C98F4E}
+#p2{position:absolute;inset:0;overflow-y:auto;padding:36px 18px;box-sizing:border-box;perspective:1100px;visibility:hidden;transition:visibility 0s .8s}
+.giay{position:relative;max-width:460px;margin:0 auto 28px;padding:36px 26px 30px;box-sizing:border-box;text-align:left;color:#4A1A2A;font-size:17px;line-height:1.9;border-radius:6px;background:linear-gradient(#FFF9EE 0 33%,#F3E3CB 33.4%,#FFF9EE 38% 66%,#F3E3CB 66.4%,#FFF9EE 71%);box-shadow:0 30px 50px rgba(0,0,0,.45);transform-origin:top;transform:rotateX(-100deg);opacity:0;transition:transform 1.3s cubic-bezier(.2,.9,.3,1.1),opacity .4s}
+.chao{font:600 28px 'Dancing Script',cursive}
+#thu{white-space:pre-wrap;min-height:300px;margin:10px 0}
+.ky{text-align:right;font:600 24px/1.4 'Dancing Script',cursive}
+.sap{position:absolute;left:26px;bottom:28px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#FFD9C9;background:radial-gradient(circle at 35% 30%,#D8405F,#8E1733 70%);box-shadow:0 5px 10px rgba(80,0,20,.45),inset 0 0 0 5px rgba(90,0,25,.25)}
+#w.mo #p1{opacity:0;visibility:hidden}
+#w.mo #cv{opacity:.5}
+#w.mo #p2{visibility:visible;transition-delay:0s}
+#w.mo .giay{transform:rotateX(0);opacity:1}
+</style>
+</head>
+<body>
+<div id="w">
+  <canvas id="cv"></canvas>
+
+  <!-- TRANG 1 -->
+  <div id="p1">
+    <h1>Giáng sinh ấm áp nhé em</h1>
+    <button id="go">Mở thư của anh</button>
+  </div>
+
+  <!-- TRANG 2 -->
+  <div id="p2">
+    <div class="giay">
+      <div class="chao">Gửi em yêu,</div>
+      <div id="thu">Viết tâm thư của bạn ở đây...</div>
+      <div class="ky">Thương em,<br>Anh</div>
+      <div class="sap">♥</div>
+    </div>
+    <button id="back">Về cây thông</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),w=$('w'),cv=$('cv');let mo=0;
+$('go').onclick=()=>{mo=1;w.classList.add('mo');$('p2').scrollTop=0};
+$('back').onclick=()=>{mo=0;w.classList.remove('mo')};
+if(!window.THREE)return;
+const T=THREE,R=Math.random,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Khung cảnh và ánh sáng
+const rd=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+rd.setPixelRatio(Math.min(devicePixelRatio,2));
+rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,60),g=new T.Group();sc.add(g);
+sc.add(new T.HemisphereLight(0xffe2d2,0x5a1230,.75));
+const key=new T.DirectionalLight(0xffdcae,.85);key.position.set(4,8,6);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4,right:4,top:6,bottom:-3});sc.add(key);
+const rim=new T.PointLight(0xff7aa8,1,16);rim.position.set(-4,4,-3);sc.add(rim);
+const warm=new T.PointLight(0xffb45e,.8,9);warm.position.set(0,1.2,3.4);sc.add(warm);
+
+const add=(geo,mat,x,y,z,p=g)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
+const ph=(c,s=90,e=0)=>new T.MeshPhongMaterial({color:c,shininess:s,specular:s>50?0x999999:0x111111,emissive:e});
+const H=4.1,Y=.65,rad=t=>(1-t)*1.75*(1-.3*(t*6%1))+.06;
+
+// Nền tuyết và thân cây
+const hill=add(new T.SphereGeometry(3.3,48,24),ph(0xf6e4e6,5),0,-.42,0);hill.scale.y=.13;
+add(new T.CylinderGeometry(.2,.27,.9,12),ph(0x6b3a1e,5),0,.35,0);
+add(new T.ConeGeometry(1.1,H-.2,20),ph(0x0b3323,5),0,Y+H/2-.1,0);
+
+// Lá thông
+const N=5200,nd=new T.InstancedMesh(new T.ConeGeometry(.036,.36,4),new T.MeshLambertMaterial(),N),o=new T.Object3D(),up=new T.Vector3(0,1,0),v=new T.Vector3(),c=new T.Color();
+for(let i=0;i<N;i++){
+  const t=1-Math.sqrt(R()),a=R()*6.283,k=.55+.42*R(),r=rad(t)*k;
+  o.position.set(Math.cos(a)*r,Y+t*H,Math.sin(a)*r);
+  o.quaternion.setFromUnitVectors(up,v.set(Math.cos(a+R()*.6-.3),-.35+R()*.4,Math.sin(a+R()*.6-.3)).normalize());
+  o.updateMatrix();nd.setMatrixAt(i,o.matrix);
+  if(k>.87&&R()<.35)c.setHSL(.45,.2,.85);else c.setHSL(.39+R()*.05,.55,.14+k*R()*.24);
+  nd.setColorAt(i,c);
+}
+g.add(nd);
+
+// Dây hạt vàng và quả châu
+const at=(t,a,e)=>{const r=rad(t)+e;return[Math.cos(a)*r,Y+t*H,Math.sin(a)*r]};
+const bead=new T.InstancedMesh(new T.SphereGeometry(.032,8,8),ph(0xffc766,120,0x4a2a00),330);o.quaternion.identity();
+for(let i=0;i<330;i++){const t=.03+i/330*.9;o.position.set(...at(t,i*.115,.03));o.updateMatrix();bead.setMatrixAt(i,o.matrix)}
+g.add(bead);
+[0xc9203f,0xe9b04c,0xfff0dc,0xe06a86].map(x=>ph(x,140)).forEach((m,j)=>{
+  for(let i=0;i<12;i++){const n=i*4+j,t=.03+n/48*.82;add(new T.SphereGeometry(.135-.05*t,20,16),m,...at(t,n*2.4,.02))}
+});
+
+// Đèn nhấp nháy
+const tc=document.createElement('canvas');tc.width=tc.height=64;
+const x=tc.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);
+gr.addColorStop(0,'#fff');gr.addColorStop(.18,'rgba(255,255,255,.85)');gr.addColorStop(.4,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');
+x.fillStyle=gr;x.fillRect(0,0,64,64);const tx=new T.CanvasTexture(tc);
+const pts=(arr,col,size,p,bl)=>{const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(arr,3));const m=new T.Points(b,new T.PointsMaterial({map:tx,color:col,size,transparent:true,depthWrite:false,blending:bl}));p.add(m);return m};
+const den=[0xffc05a,0xff8a5c,0xffe2a0,0xff9fb8].map((col,j)=>{const a=[];for(let i=0;i<32;i++){const n=i*4+j;a.push(...at(.02+n/128*.93,n*2.399+1,.1))}return pts(a,col,.42,g,T.AdditiveBlending)});
+
+// Ngôi sao
+const sh=new T.Shape();
+for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.14:.33;sh[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+const star=add(new T.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:true,bevelSize:.03,bevelThickness:.05,bevelSegments:2}),ph(0xffcf62,120,0x8a5200),0,Y+H+.22,0);
+const halo=new T.Sprite(new T.SpriteMaterial({map:tx,color:0xffb84d,transparent:true,opacity:.7,depthWrite:false,blending:T.AdditiveBlending}));
+halo.position.copy(star.position);halo.scale.set(2,2,1);g.add(halo);
+
+// Hộp quà
+[[1.5,.95,.62,0xc9203f,0xffd98a],[.55,1.75,.5,0xfff0dc,0xc9203f],[-.75,1.6,.62,0x1c6b4a,0xffd98a],[-1.75,.6,.48,0xe9b04c,0x8e1733],[-1.1,-1.5,.6,0xe06a86,0xfff0dc],[1.2,-1.4,.55,0xfff0dc,0x1c6b4a]].forEach(([a,b,s,m,n],i)=>{
+  const q=new T.Group(),h=s*.8,k=ph(n,100);q.position.set(a,-.08,b);q.rotation.y=i*1.1;g.add(q);
+  add(new T.BoxGeometry(s,h,s),ph(m,60),0,h/2,0,q);
+  add(new T.BoxGeometry(s*1.02,h*1.02,s*.17),k,0,h/2,0,q);
+  add(new T.BoxGeometry(s*.17,h*1.02,s*1.02),k,0,h/2,0,q);
+  [-1,1].forEach(d=>{const l=add(new T.TorusGeometry(s*.13,s*.04,8,18),k,d*s*.13,h+s*.1,0,q);l.rotation.z=d*.5;l.scale.y=.75});
+});
+
+// Tuyết
+const sa=[];for(let i=0;i<420;i++)sa.push(R()*12-6,R()*9-2,R()*10-4);
+const snow=pts(sa,0xffffff,.15,sc,T.NormalBlending);
+
+// Kích thước màn hình và vuốt để xoay
+let D=12.5,z=0,vel=0,dr=null;
+const fit=()=>{const W=w.clientWidth,h=w.clientHeight;rd.setSize(W,h,false);cam.aspect=W/h;D=Math.max(12.5,8/cam.aspect);cam.updateProjectionMatrix()};
+new ResizeObserver(fit).observe(w);fit();
+cv.onpointerdown=e=>{dr=e.clientX};
+addEventListener('pointermove',e=>{if(dr!==null){vel=(e.clientX-dr)*.008;g.rotation.y+=vel;dr=e.clientX}});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>dr=null));
+
+// Chuyển động
+let last=0;
+(function loop(ms){
+  requestAnimationFrame(loop);
+  const dt=Math.min((ms-last)/1000||0,.05),s=ms/1000||0;last=ms||0;
+  if(dr===null){vel*=.94;g.rotation.y+=vel+(still?0:dt*.22)}
+  z+=(mo-z)*(still?1:.035);
+  cam.position.set(0,2.6+z*.9,D*(1-z*.42));cam.lookAt(0,1.6+z*1.3,0);
+  if(!still){
+    den.forEach((d,i)=>d.material.opacity=.6+.4*Math.sin(s*2.1+i*1.6));
+    halo.material.opacity=.6+.15*Math.sin(s*1.7);
+    const p=snow.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*(.35+i%5*.1);if(y<-2)y=7;p.setY(i,y);p.setX(i,p.getX(i)+Math.sin(s+i)*.0025)}
+    p.needsUpdate=true;
+  }
+  rd.render(sc,cam);
+})(0);
+})();
+</script>
+</body>
+</html>
